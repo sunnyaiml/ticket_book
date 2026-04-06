@@ -1,0 +1,4 @@
+playwright
+customtkinter
+ntplib
+plyer

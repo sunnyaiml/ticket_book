@@ -1,0 +1,83 @@
+{
+  "BOT_CONFIG": {
+    "headless_mode": false,
+    "time_sync_source": "irctc_server",
+    "tatkal_time": "BOOK_NOW",
+    "click_delay_ms": 0,
+    "retry_attempts": 3,
+    "screenshot_on_success": true,
+    "screenshot_during_execute": false,
+    "page_load_timeout": 25000,
+    "login_wait_timeout": 300000,
+    "otp_wait_timeout": 300000,
+    "payment_wait_timeout": 600000,
+    "block_unnecessary_resources": true,
+    "audio_alert_on_captcha": true,
+    "continuous_time_sync": true,
+    "time_sync_interval_sec": 30
+  },
+  "BROWSER": {
+    "use_direct_profile": true,
+    "profile_path": "",
+    "profile_dir": "Default",
+    "close_chrome_before_launch": true,
+    "chrome_executable": ""
+  },
+  "IRCTC_CREDENTIALS": {
+    "username": "skvxx11",
+    "password": "11032026Ch@nge"
+  },
+  "JOURNEY_DETAILS": {
+    "from_station": "kyn",
+    "from_station_name": "KALYAN JN",
+    "to_station": "mau",
+    "to_station_name": "MAU JN",
+    "journey_date": "30/05/2026",
+    "quota": "GENERAL",
+    "class": "3A",
+    "class_full": "AC 3 Tier",
+    "train_number": 15017,
+    "train_name": "LTT GKP EXPRESS"
+  },
+  "PASSENGERS": [
+    {
+      "master_list_name": "sunny",
+      "age": 23,
+      "gender": "Male",
+      "berth_preference": "No Preference",
+      "food_preference": "No Preference"
+    },
+    {
+      "master_list_name": "pushpa",
+      "age": 50,
+      "gender": "Male",
+      "berth_preference": "No Preference",
+      "food_preference": "No Preference"
+    }
+  ],
+  "PASSENGER_GROUPS": {
+    "all_passengers": [
+      "sunny",
+      "pushpa"
+    ]
+  },
+  "ACTIVE_GROUP": "all_passengers",
+  "CONTACT_DETAILS": {
+    "mobile": 9372978703,
+    "country_code": "91"
+  },
+  "PAYMENT": {
+    "mode": "UPI",
+    "upi_id": "",
+    "card_number": "",
+    "card_expiry": "",
+    "card_cvv": "",
+    "card_holder_name": "",
+    "bank_name": "",
+    "preferred_gateway": "IRCTC iPay"
+  },
+  "AADHAAR": {
+    "authenticated": true,
+    "linked_mobile": ""
+  }
+}

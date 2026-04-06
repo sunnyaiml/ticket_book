@@ -1,0 +1,39 @@
+[13:51:54] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!
+[13:51:58] INFO  Human signaled done: Login CAPTCHA
+[13:52:43] INFO  Time synced with IRCTC server {'offset': '-39830ms', 'serverTime': 'Mon, 06 Apr 2026 08:22:04 GMT'}
+[13:52:44] INFO  Time synced with IRCTC server {'offset': '-39169ms', 'serverTime': 'Mon, 06 Apr 2026 08:22:05 GMT'}
+[13:52:44] INFO  Time synced with IRCTC server {'offset': '-39512ms', 'serverTime': 'Mon, 06 Apr 2026 08:22:05 GMT'}
+[13:52:44] INFO  Time synced with IRCTC server {'offset': '-39859ms', 'serverTime': 'Mon, 06 Apr 2026 08:22:05 GMT'}
+[13:52:45] INFO  Time synced with IRCTC server {'offset': '-39211ms', 'serverTime': 'Mon, 06 Apr 2026 08:22:06 GMT'}
+[13:52:45] INFO  Time calibration complete {'samples': 5, 'medianOffset': '-39512ms'}
+[13:54:17] INFO  CRITICAL NOTIFICATION: Complete Payment - Complete the UPI payment NOW!
+[13:56:38] INFO  Human signaled done: Payment completion
+[14:22:02] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!
+[14:22:05] INFO  Human signaled done: Login CAPTCHA
+[14:22:37] INFO  Time synced with IRCTC server {'offset': '-39069ms', 'serverTime': 'Mon, 06 Apr 2026 08:51:58 GMT'}
+[14:22:37] INFO  Time synced with IRCTC server {'offset': '-39464ms', 'serverTime': 'Mon, 06 Apr 2026 08:51:58 GMT'}
+[14:22:38] INFO  Time synced with IRCTC server {'offset': '-40591ms', 'serverTime': 'Mon, 06 Apr 2026 08:51:58 GMT'}
+[14:22:39] INFO  Time synced with IRCTC server {'offset': '-39108ms', 'serverTime': 'Mon, 06 Apr 2026 08:52:00 GMT'}
+[14:22:39] INFO  Time synced with IRCTC server {'offset': '-39512ms', 'serverTime': 'Mon, 06 Apr 2026 08:52:00 GMT'}
+[14:22:39] INFO  Time calibration complete {'samples': 5, 'medianOffset': '-39464ms'}
+[14:24:15] INFO  CRITICAL NOTIFICATION: Complete Payment - Complete the UPI payment NOW!
+[14:24:16] INFO  Human signaled done: Payment completion
+[14:25:39] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!
+[14:25:41] INFO  Human signaled done: Login CAPTCHA
+[14:26:12] INFO  Time synced with IRCTC server {'offset': '-39343ms', 'serverTime': 'Mon, 06 Apr 2026 08:55:33 GMT'}
+[14:26:12] INFO  Time synced with IRCTC server {'offset': '-39748ms', 'serverTime': 'Mon, 06 Apr 2026 08:55:33 GMT'}
+[14:26:13] INFO  Time synced with IRCTC server {'offset': '-39256ms', 'serverTime': 'Mon, 06 Apr 2026 08:55:34 GMT'}
+[14:26:14] INFO  Time synced with IRCTC server {'offset': '-40449ms', 'serverTime': 'Mon, 06 Apr 2026 08:55:34 GMT'}
+[14:26:14] INFO  Time synced with IRCTC server {'offset': '-39858ms', 'serverTime': 'Mon, 06 Apr 2026 08:55:35 GMT'}
+[14:26:15] INFO  Time calibration complete {'samples': 5, 'medianOffset': '-39748ms'}
+[14:29:44] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!
+[14:29:46] INFO  Human signaled done: Login CAPTCHA
+[14:33:50] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!
+[14:33:53] INFO  Human signaled done: Login CAPTCHA
+[14:34:25] INFO  Time synced with IRCTC server {'offset': '-39004ms', 'serverTime': 'Mon, 06 Apr 2026 09:03:46 GMT'}
+[14:34:25] INFO  Time synced with IRCTC server {'offset': '-39392ms', 'serverTime': 'Mon, 06 Apr 2026 09:03:46 GMT'}
+[14:34:26] INFO  Time synced with IRCTC server {'offset': '-40168ms', 'serverTime': 'Mon, 06 Apr 2026 09:03:46 GMT'}
+[14:34:26] INFO  Time synced with IRCTC server {'offset': '-39681ms', 'serverTime': 'Mon, 06 Apr 2026 09:03:47 GMT'}
+[14:34:27] INFO  Time synced with IRCTC server {'offset': '-39110ms', 'serverTime': 'Mon, 06 Apr 2026 09:03:48 GMT'}
+[14:34:27] INFO  Time calibration complete {'samples': 5, 'medianOffset': '-39392ms'}
+[14:35:02] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the review CAPTCHA and click Continue!

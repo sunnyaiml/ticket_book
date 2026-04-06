@@ -1,0 +1,18 @@
+[16:22:35] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!
+[16:22:42] INFO  Human signaled done: Login CAPTCHA
+[16:26:49] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!
+[16:26:51] INFO  Human signaled done: Login CAPTCHA
+[16:31:09] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!
+[16:31:11] INFO  Human signaled done: Login CAPTCHA
+[17:02:56] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!
+[17:02:58] INFO  Human signaled done: Login CAPTCHA
+[17:03:44] INFO  Time synced with IRCTC server {'offset': '-33468ms', 'serverTime': 'Mon, 30 Mar 2026 11:33:11 GMT'}
+[17:03:44] INFO  Time synced with IRCTC server {'offset': '-33836ms', 'serverTime': 'Mon, 30 Mar 2026 11:33:11 GMT'}
+[17:03:45] INFO  Time synced with IRCTC server {'offset': '-33219ms', 'serverTime': 'Mon, 30 Mar 2026 11:33:12 GMT'}
+[17:03:45] INFO  Time synced with IRCTC server {'offset': '-33570ms', 'serverTime': 'Mon, 30 Mar 2026 11:33:12 GMT'}
+[17:03:45] INFO  Time synced with IRCTC server {'offset': '-33925ms', 'serverTime': 'Mon, 30 Mar 2026 11:33:12 GMT'}
+[17:03:46] INFO  Time calibration complete {'samples': 5, 'medianOffset': '-33570ms'}
+[17:05:16] INFO  CRITICAL NOTIFICATION: Complete Payment - Complete the UPI payment NOW!
+[17:05:19] INFO  Human signaled done: Payment completion
+[17:05:19] INFO  CRITICAL NOTIFICATION: Booking Status - Check browser for booking status
+[17:05:20] INFO  Screenshot: D:\personal_project\irctc\irctc-fast\utils\..\screenshots\2026-03-30T17-05-20-258-confirmation-check-manually.png
