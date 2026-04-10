@@ -13,6 +13,7 @@ import time
 from core.state_machine import CampaignState, CampaignStoppedError, StateMachine
 from core.event_bus import EventBus
 from core.browser_manager import BrowserManager
+from agent import RecoveryAgent
 
 from stages.prewarm.pw_browser import PrewarmBrowser
 from stages.prewarm.pw_login import PrewarmLogin
@@ -38,6 +39,7 @@ class BookingOrchestrator:
         self.event_bus = event_bus
         self.state_machine = StateMachine(event_bus)
         self.browser_manager = BrowserManager(config, event_bus)
+        self.agent = RecoveryAgent(config, event_bus)
         self.time_sync = TimeSync(config)
         self.page = None
         self.human_done_event = asyncio.Event()
@@ -81,21 +83,22 @@ class BookingOrchestrator:
             self._emit_phase("prewarm", "PW2", "in_progress")
             pw_login = PrewarmLogin(self.page, self.config, self.event_bus,
                                     self.human_done_event,
-                                    self._show_human_wait, self._hide_human_wait)
+                                    self._show_human_wait, self._hide_human_wait,
+                                    self.agent)
             await pw_login.execute()
             self._emit_phase("prewarm", "PW2", "done")
             self.state_machine.check_stopped()
 
             # PW-3: Journey form
             self._emit_phase("prewarm", "PW3", "in_progress")
-            pw_form = PrewarmJourneyForm(self.page, self.config, self.event_bus)
+            pw_form = PrewarmJourneyForm(self.page, self.config, self.event_bus, self.agent)
             await pw_form.execute()
             self._emit_phase("prewarm", "PW3", "done")
             self.state_machine.check_stopped()
 
             # PW-4: Train selection
             self._emit_phase("prewarm", "PW4", "in_progress")
-            pw_train = PrewarmTrainSelect(self.page, self.config, self.event_bus)
+            pw_train = PrewarmTrainSelect(self.page, self.config, self.event_bus, self.agent)
             self.book_now_selectors = await pw_train.execute()
             self._emit_phase("prewarm", "PW4", "done")
             self.state_machine.check_stopped()
@@ -155,7 +158,7 @@ class BookingOrchestrator:
             # EX-2 + EX-3: Wait for passenger form + fill passengers
             t0 = time.perf_counter()
             self._emit_phase("execute", "EX2", "in_progress")
-            ex_passengers = ExecutePassengers(self.page, self.config, self.event_bus)
+            ex_passengers = ExecutePassengers(self.page, self.config, self.event_bus, self.agent)
             await ex_passengers.wait_for_passenger_form()
             phase_timings["EX2_form_load"] = (time.perf_counter() - t0) * 1000
             self._emit_phase("execute", "EX2", "done")
@@ -180,7 +183,7 @@ class BookingOrchestrator:
             # EX-5: Click Continue
             t0 = time.perf_counter()
             self._emit_phase("execute", "EX5", "in_progress")
-            ex_continue = ExecuteContinueSubmit(self.page, self.config, self.event_bus)
+            ex_continue = ExecuteContinueSubmit(self.page, self.config, self.event_bus, self.agent)
             await ex_continue.execute()
             phase_timings["EX5_continue"] = (time.perf_counter() - t0) * 1000
             self._emit_phase("execute", "EX5", "done")
@@ -190,7 +193,8 @@ class BookingOrchestrator:
             self._emit_phase("execute", "EX6", "in_progress")
             ex_review = ExecuteReviewCaptcha(self.page, self.config, self.event_bus,
                                              self.human_done_event,
-                                             self._show_human_wait, self._hide_human_wait)
+                                             self._show_human_wait, self._hide_human_wait,
+                                             self.agent)
             await ex_review.execute()
             self._emit_phase("execute", "EX6", "done")
             self.state_machine.check_stopped()
@@ -200,7 +204,8 @@ class BookingOrchestrator:
             self._emit_phase("execute", "EX7", "in_progress")
             ex_payment = ExecutePayment(self.page, self.config, self.event_bus,
                                         self.human_done_event,
-                                        self._show_human_wait, self._hide_human_wait)
+                                        self._show_human_wait, self._hide_human_wait,
+                                        self.agent)
             await ex_payment.execute()
             phase_timings["EX7_payment"] = (time.perf_counter() - t0) * 1000
             self._emit_phase("execute", "EX7", "done")
@@ -209,7 +214,7 @@ class BookingOrchestrator:
             # EX-8: Confirmation
             t0 = time.perf_counter()
             self._emit_phase("execute", "EX8", "in_progress")
-            ex_confirm = ExecuteConfirmation(self.page, self.config, self.event_bus)
+            ex_confirm = ExecuteConfirmation(self.page, self.config, self.event_bus, self.agent)
             booking_details = await ex_confirm.execute()
             phase_timings["EX8_confirm"] = (time.perf_counter() - t0) * 1000
             self._emit_phase("execute", "EX8", "done")

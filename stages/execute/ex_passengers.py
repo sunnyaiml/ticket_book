@@ -7,6 +7,7 @@ Target: 2-4 seconds for filling (form load is IRCTC server-bound).
 """
 import asyncio
 
+from agent import GoalType
 from config.selectors import SELECTORS
 from speedcore.js_injector import (
     CHECK_PASSENGER_FORM, GET_PASSENGER_COUNT,
@@ -20,10 +21,11 @@ S_BERTH = SELECTORS["BERTH_VALUES"]
 
 
 class ExecutePassengers:
-    def __init__(self, page, config, event_bus):
+    def __init__(self, page, config, event_bus, agent=None):
         self.page = page
         self.config = config
         self.event_bus = event_bus
+        self.agent = agent
 
     async def wait_for_passenger_form(self):
         """Wait for passenger form to load (IRCTC server-bound, 10-20s)."""
@@ -56,6 +58,9 @@ class ExecutePassengers:
                                 message="[EX-2] Passenger form detected via selector",
                                 level="info")
         except Exception:
+            recovered = await self._attempt_recovery("passenger form did not load")
+            if recovered:
+                return
             self.event_bus.emit("log",
                                 message="[EX-2] Passenger form timeout!",
                                 level="error")
@@ -202,3 +207,20 @@ class ExecutePassengers:
                 await gender_selects.nth(index).select_option(label=gender)
         except Exception:
             pass
+
+    async def _is_passenger_form_ready(self):
+        try:
+            return await self.page.locator(S_PASSENGER["PASSENGER_COMPONENT"]).first.is_visible()
+        except Exception:
+            return False
+
+    async def _attempt_recovery(self, reason):
+        if not self.agent:
+            return False
+        return await self.agent.attempt_recovery(
+            self.page,
+            GoalType.RECOVER_PASSENGER_FORM,
+            "EX2",
+            validators=[self._is_passenger_form_ready],
+            failure_reason=reason,
+        )

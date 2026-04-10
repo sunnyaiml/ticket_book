@@ -6,6 +6,7 @@ Target: 2-3 seconds automated + human payment time.
 """
 import asyncio
 
+from agent import GoalType
 from config.selectors import SELECTORS
 from speedcore.selector_resolver import resolver
 from utils.helpers import race_with_human_done
@@ -15,13 +16,14 @@ S_PAYMENT = SELECTORS["PAYMENT"]
 
 
 class ExecutePayment:
-    def __init__(self, page, config, event_bus, human_done_event, show_human_wait, hide_human_wait):
+    def __init__(self, page, config, event_bus, human_done_event, show_human_wait, hide_human_wait, agent=None):
         self.page = page
         self.config = config
         self.event_bus = event_bus
         self.human_done_event = human_done_event
         self.show_human_wait = show_human_wait
         self.hide_human_wait = hide_human_wait
+        self.agent = agent
 
     async def execute(self):
         self.event_bus.emit("log", message="[EX-7] Payment selection...", level="phase")
@@ -88,10 +90,18 @@ class ExecutePayment:
                 self.event_bus.emit("log",
                                     message="Payment page loaded",
                                     level="info")
+                return
+            recovered = await self._attempt_recovery("payment page controls were not visible")
+            if not recovered:
+                self.event_bus.emit("log",
+                                    message="Payment page controls not visible",
+                                    level="error")
         except Exception:
-            self.event_bus.emit("log",
-                                message="Payment page load timeout",
-                                level="error")
+            recovered = await self._attempt_recovery("payment page load timeout")
+            if not recovered:
+                self.event_bus.emit("log",
+                                    message="Payment page load timeout",
+                                    level="error")
 
     async def _select_payment_gateway(self):
         """Select the preferred payment gateway."""
@@ -138,10 +148,12 @@ class ExecutePayment:
                 self.event_bus.emit("log",
                                     message="Selected first payment option as fallback",
                                     level="info")
+                return True
         except Exception as e:
             self.event_bus.emit("log",
                                 message=f"Gateway selection error: {e}",
                                 level="error")
+        return await self._attempt_recovery("payment gateway selection failed")
 
     async def _select_bank(self):
         """Select specific bank for net banking."""
@@ -173,7 +185,29 @@ class ExecutePayment:
                 self.event_bus.emit("log",
                                     message="Pay & Book clicked",
                                     level="info")
+                return True
         except Exception as e:
             self.event_bus.emit("log",
                                 message=f"Pay button click failed: {e}",
                                 level="error")
+        return await self._attempt_recovery("pay button click failed")
+
+    async def _is_payment_page_visible(self):
+        for selector in [S_PAYMENT["PAY_TYPE_CONTAINER"], S_PAYMENT["BANK_TYPE"]]:
+            try:
+                if await self.page.locator(selector).first.is_visible():
+                    return True
+            except Exception:
+                continue
+        return False
+
+    async def _attempt_recovery(self, reason):
+        if not self.agent:
+            return False
+        return await self.agent.attempt_recovery(
+            self.page,
+            GoalType.RECOVER_PAYMENT_SELECTION,
+            "EX7",
+            validators=[self._is_payment_page_visible],
+            failure_reason=reason,
+        )

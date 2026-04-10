@@ -1,4 +1,15 @@
 {
+  "AGENT": {
+    "enabled": true,
+    "mode": "fallback_only",
+    "dom_first": true,
+    "allow_native_input": true,
+    "auto_execute_confidence": 0.74,
+    "max_recovery_attempts": 2,
+    "takeover_timeout_ms": 3000,
+    "save_takeover_screenshots": true,
+    "safe_pause_on_challenge": true
+  },
   "BOT_CONFIG": {
     "headless_mode": false,
     "time_sync_source": "irctc_server",
@@ -24,20 +35,20 @@
     "chrome_executable": ""
   },
   "IRCTC_CREDENTIALS": {
-    "username": "skvxx11",
-    "password": "11032026Ch@nge"
+    "username": "",
+    "password": ""
   },
   "JOURNEY_DETAILS": {
-    "from_station": "kyn",
-    "from_station_name": "KALYAN JN",
-    "to_station": "mau",
-    "to_station_name": "MAU JN",
-    "journey_date": "30/05/2026",
+    "from_station": "mau",
+    "from_station_name": "MAU JN",
+    "to_station": "kyn",
+    "to_station_name": "KALYAN JN",
+    "journey_date": "09/06/2026",
     "quota": "GENERAL",
     "class": "3A",
     "class_full": "AC 3 Tier",
-    "train_number": 15017,
-    "train_name": "LTT GKP EXPRESS"
+    "train_number": 15018,
+    "train_name": "GKP LTT EXPRESS"
   },
   "PASSENGERS": [
     {

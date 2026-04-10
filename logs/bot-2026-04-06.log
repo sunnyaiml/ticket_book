@@ -37,3 +37,4 @@
 [14:34:27] INFO  Time synced with IRCTC server {'offset': '-39110ms', 'serverTime': 'Mon, 06 Apr 2026 09:03:48 GMT'}
 [14:34:27] INFO  Time calibration complete {'samples': 5, 'medianOffset': '-39392ms'}
 [14:35:02] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the review CAPTCHA and click Continue!
+[15:24:12] INFO  CRITICAL NOTIFICATION: CAPTCHA Required - Solve the login CAPTCHA and click Sign In!

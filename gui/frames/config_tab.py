@@ -1,6 +1,6 @@
 """
 Configuration tab - all settings in one scrollable view.
-Sections: Login, Browser, Journey, Passengers, Contact, Payment, Settings.
+Sections: Login, Browser, Journey, Passengers, Contact, Payment, Agent, Settings.
 """
 import customtkinter as ctk
 from utils.station_lookup import search_stations, get_station_name
@@ -21,6 +21,7 @@ class ConfigTab(ctk.CTkScrollableFrame):
         self._build_passengers_section()
         self._build_contact_section()
         self._build_payment_section()
+        self._build_agent_section()
         self._build_settings_section()
 
     def _section_header(self, text):
@@ -53,6 +54,13 @@ class ConfigTab(ctk.CTkScrollableFrame):
         self._section_header("Login Credentials")
         self._field_row("Username", "username", "IRCTC_CREDENTIALS")
         self._field_row("Password", "password", "IRCTC_CREDENTIALS", show="*")
+        hint = ctk.CTkLabel(
+            self,
+            text="Env overrides supported: IRCTC_USERNAME / IRCTC_PASSWORD",
+            font=ctk.CTkFont(size=11),
+            text_color="#64748b",
+        )
+        hint.pack(anchor="w", padx=18, pady=(0, 4))
 
     def _build_browser_section(self):
         self._section_header("Browser Settings")
@@ -221,6 +229,29 @@ class ConfigTab(ctk.CTkScrollableFrame):
         self._field_row("UPI ID", "upi_id", "PAYMENT")
         self._field_row("Bank Name", "bank_name", "PAYMENT")
         self._field_row("Preferred Gateway", "preferred_gateway", "PAYMENT", default="IRCTC iPay")
+
+    def _build_agent_section(self):
+        self._section_header("Recovery Agent")
+        self._field_row("Confidence", "auto_execute_confidence", "AGENT", default="0.74")
+        self._field_row("Max Attempts", "max_recovery_attempts", "AGENT", default="2")
+        self._field_row("Takeover Timeout (ms)", "takeover_timeout_ms", "AGENT", default="3000")
+
+        for label, key, default in [
+            ("Agent Enabled", "enabled", True),
+            ("DOM First", "dom_first", True),
+            ("Native Input", "allow_native_input", True),
+            ("Save Takeover Shots", "save_takeover_screenshots", True),
+            ("Safe Pause On Challenge", "safe_pause_on_challenge", True),
+        ]:
+            frame = ctk.CTkFrame(self, fg_color="transparent")
+            frame.pack(fill="x", padx=15, pady=2)
+            lbl = ctk.CTkLabel(frame, text=label, font=ctk.CTkFont(size=12),
+                               text_color="#cbd5e1", width=150, anchor="w")
+            lbl.pack(side="left")
+            var = ctk.BooleanVar(value=self.config.get("AGENT", {}).get(key, default))
+            switch = ctk.CTkSwitch(frame, text="", variable=var,
+                                   command=lambda k=key, v=var: self._on_bool_change("AGENT", k, v))
+            switch.pack(side="left", padx=5)
 
     def _build_settings_section(self):
         self._section_header("Bot Settings")

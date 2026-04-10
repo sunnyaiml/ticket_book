@@ -8,6 +8,7 @@ import json
 import os
 from datetime import datetime
 
+from agent import GoalType
 from speedcore.js_injector import EXTRACT_PNR
 from utils.helpers import take_screenshot
 from utils.notifier import notify_critical
@@ -16,10 +17,11 @@ LOGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", 
 
 
 class ExecuteConfirmation:
-    def __init__(self, page, config, event_bus):
+    def __init__(self, page, config, event_bus, agent=None):
         self.page = page
         self.config = config
         self.event_bus = event_bus
+        self.agent = agent
 
     async def execute(self):
         self.event_bus.emit("log",
@@ -28,6 +30,10 @@ class ExecuteConfirmation:
 
         # Extract PNR
         pnr = await self.page.evaluate(EXTRACT_PNR)
+        if not pnr:
+            recovered = await self._attempt_recovery("pnr not found on confirmation page")
+            if recovered:
+                pnr = await self.page.evaluate(EXTRACT_PNR)
 
         if pnr:
             self.event_bus.emit("log",
@@ -94,3 +100,21 @@ class ExecuteConfirmation:
         self.event_bus.emit("log",
                             message=f"Booking log saved to {log_file}",
                             level="info")
+
+    async def _has_confirmation_signal(self):
+        try:
+            body = await self.page.evaluate("() => document.body.innerText.toUpperCase()")
+        except Exception:
+            return False
+        return any(token in body for token in ["PNR", "BOOKING CONFIRMED", "TICKET DETAILS"])
+
+    async def _attempt_recovery(self, reason):
+        if not self.agent:
+            return False
+        return await self.agent.attempt_recovery(
+            self.page,
+            GoalType.RECOVER_CONFIRMATION,
+            "EX8",
+            validators=[self._has_confirmation_signal],
+            failure_reason=reason,
+        )

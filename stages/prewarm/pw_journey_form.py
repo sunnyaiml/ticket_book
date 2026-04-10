@@ -7,6 +7,7 @@ Target: 3-5 seconds (down from 5-10s in v2).
 """
 import asyncio
 
+from agent import GoalType
 from config.selectors import SELECTORS
 from config.constants import get_class_full_name
 from speedcore.js_injector import (
@@ -21,11 +22,12 @@ S_SEARCH = SELECTORS["SEARCH"]
 
 
 class PrewarmJourneyForm:
-    def __init__(self, page, config, event_bus):
+    def __init__(self, page, config, event_bus, agent=None):
         self.page = page
         self.config = config
         self.event_bus = event_bus
         self.journey = config["JOURNEY_DETAILS"]
+        self.agent = agent
 
     async def execute(self):
         self.event_bus.emit("log", message="[PW-3] Filling journey form...", level="phase")
@@ -77,11 +79,17 @@ class PrewarmJourneyForm:
             self.event_bus.emit("log", message=f"Clicked Search: {sel}", level="info")
         else:
             self.event_bus.emit("log", message="Search button not found!", level="error")
-            return
+            recovered = await self._attempt_recovery("search button not found")
+            if not recovered:
+                raise RuntimeError("PW-3 failed: search button not found")
 
         # Wait for search results
         await search_waiter
-        await self._wait_for_search_results_dom()
+        results_ready = await self._wait_for_search_results_dom()
+        if not results_ready:
+            recovered = await self._attempt_recovery("train results did not load")
+            if not recovered:
+                raise RuntimeError("PW-3 failed: search results did not load")
 
         self.event_bus.emit("log", message="[PW-3] Search results loaded", level="phase")
 
@@ -197,6 +205,22 @@ class PrewarmJourneyForm:
         for sel in selectors:
             try:
                 await self.page.wait_for_selector(sel, timeout=1500)
-                return
+                return True
             except Exception:
                 continue
+        return False
+
+    async def _attempt_recovery(self, reason):
+        if not self.agent:
+            return False
+
+        async def has_results():
+            return await self._wait_for_search_results_dom()
+
+        return await self.agent.attempt_recovery(
+            self.page,
+            GoalType.RECOVER_TRAIN_RESULTS,
+            "PW3",
+            validators=[has_results],
+            failure_reason=reason,
+        )

@@ -7,6 +7,17 @@ CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "bo
 
 def get_default_config():
     return {
+        "AGENT": {
+            "enabled": True,
+            "mode": "fallback_only",
+            "dom_first": True,
+            "allow_native_input": True,
+            "auto_execute_confidence": 0.74,
+            "max_recovery_attempts": 2,
+            "takeover_timeout_ms": 3000,
+            "save_takeover_screenshots": True,
+            "safe_pause_on_challenge": True,
+        },
         "BOT_CONFIG": {
             "headless_mode": False,
             "time_sync_source": "irctc_server",
@@ -86,6 +97,9 @@ def load_config():
                     for sub_key in default[key]:
                         if sub_key not in config[key]:
                             config[key][sub_key] = default[key][sub_key]
+            creds = config.setdefault("IRCTC_CREDENTIALS", {})
+            creds["username"] = os.environ.get("IRCTC_USERNAME", creds.get("username", ""))
+            creds["password"] = os.environ.get("IRCTC_PASSWORD", creds.get("password", ""))
             journey = config.get("JOURNEY_DETAILS", {})
             if journey:
                 journey["class_full"] = get_class_full_name(journey.get("class", "3A"))
@@ -96,5 +110,11 @@ def load_config():
 
 
 def save_config(config):
+    safe_config = json.loads(json.dumps(config))
+    creds = safe_config.setdefault("IRCTC_CREDENTIALS", {})
+    if os.environ.get("IRCTC_USERNAME"):
+        creds["username"] = ""
+    if os.environ.get("IRCTC_PASSWORD"):
+        creds["password"] = ""
     with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-        json.dump(config, f, indent=2, ensure_ascii=False)
+        json.dump(safe_config, f, indent=2, ensure_ascii=False)

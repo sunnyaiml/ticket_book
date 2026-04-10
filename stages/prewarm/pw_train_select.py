@@ -7,6 +7,7 @@ Target: 2-4 seconds.
 """
 import asyncio
 
+from agent import GoalType
 from config.selectors import SELECTORS
 from config.constants import get_class_full_name
 from speedcore.network_interceptor import NetworkInterceptor
@@ -16,11 +17,12 @@ S_TRAINS = SELECTORS["TRAINS"]
 
 
 class PrewarmTrainSelect:
-    def __init__(self, page, config, event_bus):
+    def __init__(self, page, config, event_bus, agent=None):
         self.page = page
         self.config = config
         self.event_bus = event_bus
         self.journey = config["JOURNEY_DETAILS"]
+        self.agent = agent
 
     async def execute(self):
         self.event_bus.emit("log", message="[PW-4] Selecting train...", level="phase")
@@ -32,6 +34,11 @@ class PrewarmTrainSelect:
         # Step 1: Find train row
         await self._wait_for_train_list()
         train_row_index = await self.page.evaluate(FIND_TRAIN_ROW, train_number)
+
+        if train_row_index < 0:
+            recovered = await self._attempt_recovery("target train not found in rendered results")
+            if recovered:
+                train_row_index = await self.page.evaluate(FIND_TRAIN_ROW, train_number)
 
         if train_row_index < 0:
             self.event_bus.emit("log",
@@ -58,7 +65,13 @@ class PrewarmTrainSelect:
         await self._click_date_cell(train_row_index)
 
         # Step 6: Do not move ahead until this train row is actually bookable.
-        await self._ensure_book_now_enabled(train_row_index)
+        try:
+            await self._ensure_book_now_enabled(train_row_index)
+        except Exception:
+            recovered = await self._attempt_recovery("selected train row not bookable")
+            if not recovered:
+                raise
+            await self._ensure_book_now_enabled(train_row_index)
 
         # Step 7: Build Book Now selectors scoped to this train
         book_now_selectors = self._build_book_now_selectors(train_row_index)
@@ -409,4 +422,28 @@ class PrewarmTrainSelect:
 
         raise RuntimeError(
             f"PW-4 incomplete: selected train row not bookable yet ({last_state})"
+        )
+
+    async def _attempt_recovery(self, reason):
+        if not self.agent:
+            return False
+
+        async def has_book_now():
+            try:
+                rows = self.page.locator(".form-group.no-pad.bull-back.border-all")
+                count = await rows.count()
+                for i in range(count):
+                    btn = rows.nth(i).locator('button:has-text("Book Now")').first
+                    if await btn.is_visible():
+                        return True
+            except Exception:
+                return False
+            return False
+
+        return await self.agent.attempt_recovery(
+            self.page,
+            GoalType.RECOVER_SELECTED_TRAIN_ROW,
+            "PW4",
+            validators=[has_book_now],
+            failure_reason=reason,
         )

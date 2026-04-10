@@ -5,6 +5,7 @@ Checks login status, fills credentials if needed, waits for human CAPTCHA.
 """
 import asyncio
 
+from agent import GoalType
 from config.selectors import SELECTORS
 from speedcore.selector_resolver import resolver
 from speedcore.network_interceptor import NetworkInterceptor
@@ -16,13 +17,14 @@ S = SELECTORS["LOGIN"]
 
 
 class PrewarmLogin:
-    def __init__(self, page, config, event_bus, human_done_event, show_human_wait, hide_human_wait):
+    def __init__(self, page, config, event_bus, human_done_event, show_human_wait, hide_human_wait, agent=None):
         self.page = page
         self.config = config
         self.event_bus = event_bus
         self.human_done_event = human_done_event
         self.show_human_wait = show_human_wait
         self.hide_human_wait = hide_human_wait
+        self.agent = agent
 
     async def execute(self):
         self.event_bus.emit("log", message="[PW-2] Checking login status...", level="phase")
@@ -41,7 +43,9 @@ class PrewarmLogin:
 
         # Need to log in
         self.event_bus.emit("log", message="[PW-2] Not logged in, starting login...", level="info")
-        await self._click_login_link()
+        clicked_login = await self._click_login_link()
+        if not clicked_login and not await self._attempt_recovery("login link not found"):
+            raise RuntimeError("PW-2 failed: login link not found")
         await asyncio.sleep(1)
 
         # Fill credentials
@@ -73,9 +77,13 @@ class PrewarmLogin:
         if await self._is_logged_in():
             self.event_bus.emit("log", message="[PW-2] Login successful", level="phase")
         else:
-            self.event_bus.emit("log",
-                                message="[PW-2] Login status unclear, proceeding...",
-                                level="info")
+            recovered = await self._attempt_recovery("login did not complete cleanly")
+            if recovered and await self._is_logged_in():
+                self.event_bus.emit("log", message="[PW-2] Login recovered", level="phase")
+            else:
+                self.event_bus.emit("log",
+                                    message="[PW-2] Login status unclear, proceeding...",
+                                    level="info")
 
     async def _is_logged_in(self):
         """Check if user is logged in by looking for logged-in signals."""
@@ -102,18 +110,19 @@ class PrewarmLogin:
         sel = await resolver.click_first(self.page, S["LOGIN_LINK_CANDIDATES"], timeout=5000)
         if sel:
             self.event_bus.emit("log", message=f"Clicked login link: {sel}", level="info")
-            return
+            return True
 
         # JS fallback
         try:
             result = await self.page.evaluate(S["LOGIN_LINK_JS"])
             if result:
                 self.event_bus.emit("log", message="Clicked login link via JS", level="info")
-                return
+                return True
         except Exception:
             pass
 
         self.event_bus.emit("log", message="Could not find LOGIN link", level="error")
+        return False
 
     async def _fill_credentials(self):
         """Fill username and password fields."""
@@ -147,3 +156,14 @@ class PrewarmLogin:
                 self.event_bus.emit("log", message="Password filled", level="info")
         except Exception:
             self.event_bus.emit("log", message="Could not fill password", level="error")
+
+    async def _attempt_recovery(self, reason):
+        if not self.agent:
+            return False
+        return await self.agent.attempt_recovery(
+            self.page,
+            GoalType.RECOVER_LOGIN,
+            "PW2",
+            validators=[self._is_logged_in],
+            failure_reason=reason,
+        )

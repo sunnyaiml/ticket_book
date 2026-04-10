@@ -25,6 +25,27 @@ class DashboardTab(ctk.CTkFrame):
         self.elapsed = ElapsedTimer(timer_frame)
         self.elapsed.pack(side="left", padx=20, pady=10)
 
+        sep2 = ctk.CTkFrame(timer_frame, width=1, fg_color="#334155")
+        sep2.pack(side="left", fill="y", padx=10, pady=5)
+
+        agent_frame = ctk.CTkFrame(timer_frame, fg_color="transparent")
+        agent_frame.pack(side="left", padx=10, pady=10)
+
+        agent_title = ctk.CTkLabel(agent_frame, text="Recovery Agent",
+                                   font=ctk.CTkFont(size=12, weight="bold"),
+                                   text_color="#94a3b8")
+        agent_title.pack(anchor="w")
+
+        self.agent_status = ctk.CTkLabel(agent_frame, text="idle",
+                                         font=ctk.CTkFont(size=18, weight="bold"),
+                                         text_color="#f8fafc")
+        self.agent_status.pack(anchor="w")
+
+        self.agent_detail = ctk.CTkLabel(agent_frame, text="No takeover",
+                                         font=ctk.CTkFont(size=11),
+                                         text_color="#64748b")
+        self.agent_detail.pack(anchor="w")
+
         # Live log
         log_header = ctk.CTkLabel(self, text="Live Log",
                                    font=ctk.CTkFont(size=12, weight="bold"),
@@ -70,3 +91,16 @@ class DashboardTab(ctk.CTkFrame):
     def reset_timers(self):
         self.countdown.reset()
         self.elapsed.reset()
+        self.set_agent_status("idle", "No takeover")
+
+    def set_agent_status(self, status, detail=""):
+        colors = {
+            "idle": "#f8fafc",
+            "takeover": "#f59e0b",
+            "challenge_pause": "#f97316",
+            "retrying": "#38bdf8",
+            "failed": "#f87171",
+            "low_confidence": "#c084fc",
+        }
+        self.agent_status.configure(text=status, text_color=colors.get(status, "#f8fafc"))
+        self.agent_detail.configure(text=detail or "No takeover")

@@ -6,15 +6,17 @@ Target: 0.5 seconds (click) + page transition time.
 """
 import asyncio
 
+from agent import GoalType
 from config.selectors import SELECTORS
 from speedcore.selector_resolver import resolver
 
 
 class ExecuteContinueSubmit:
-    def __init__(self, page, config, event_bus):
+    def __init__(self, page, config, event_bus, agent=None):
         self.page = page
         self.config = config
         self.event_bus = event_bus
+        self.agent = agent
 
     async def execute(self):
         self.event_bus.emit("log", message="[EX-5] Clicking Continue...", level="phase")
@@ -28,12 +30,41 @@ class ExecuteContinueSubmit:
                                 message=f"Continue clicked: {sel}",
                                 level="info")
         else:
-            self.event_bus.emit("log",
-                                message="Continue button not found!",
-                                level="error")
-            return
+            recovered = await self._attempt_recovery("continue button not found")
+            if not recovered:
+                self.event_bus.emit("log",
+                                    message="Continue button not found!",
+                                    level="error")
+                return
 
         # Wait for page transition
         await asyncio.sleep(2)
+        if not await self._is_review_or_payment_page():
+            await self._attempt_recovery("review or payment page did not appear")
 
         self.event_bus.emit("log", message="[EX-5] Continue submitted", level="phase")
+
+    async def _is_review_or_payment_page(self):
+        checks = [
+            SELECTORS["CAPTCHA"]["INPUT"],
+            SELECTORS["PAYMENT"]["PAY_TYPE_CONTAINER"],
+            SELECTORS["PAYMENT"]["BANK_TYPE"],
+        ]
+        for selector in checks:
+            try:
+                if await self.page.locator(selector).first.is_visible():
+                    return True
+            except Exception:
+                continue
+        return False
+
+    async def _attempt_recovery(self, reason):
+        if not self.agent:
+            return False
+        return await self.agent.attempt_recovery(
+            self.page,
+            GoalType.RECOVER_REVIEW_OR_PAYMENT_PAGE,
+            "EX5",
+            validators=[self._is_review_or_payment_page],
+            failure_reason=reason,
+        )

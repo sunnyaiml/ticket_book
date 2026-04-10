@@ -155,6 +155,9 @@ class IRCTCApp(ctk.CTk):
         self.event_bus.subscribe("timing", self._on_timing)
         self.event_bus.subscribe("error", self._on_error)
         self.event_bus.subscribe("prewarm_timing", self._on_prewarm_timing)
+        self.event_bus.subscribe("agent_status", self._on_agent_status)
+        self.event_bus.subscribe("agent_takeover", self._on_agent_takeover)
+        self.event_bus.subscribe("agent_resume", self._on_agent_resume)
 
     def _on_log(self, message="", level="info"):
         self.after(0, lambda: self.dashboard_tab.append_log(message, level))
@@ -182,6 +185,20 @@ class IRCTCApp(ctk.CTk):
             minutes = int(ms_remaining / 60000)
             self.after(0, lambda: self.dashboard_tab.set_prewarm_estimate(
                 f"~{minutes}m to {tatkal_time}"))
+
+    def _on_agent_status(self, status="", phase="", goal=""):
+        detail = f"{phase} - {goal}" if phase or goal else "No takeover"
+        self.after(0, lambda: self.dashboard_tab.set_agent_status(status or "idle", detail))
+
+    def _on_agent_takeover(self, phase="", goal="", attempt=0, reason=""):
+        detail = f"{phase} / {goal} / attempt {attempt}"
+        if reason:
+            detail = f"{detail} / {reason}"
+        self.after(0, lambda: self.dashboard_tab.set_agent_status("takeover", detail))
+
+    def _on_agent_resume(self, phase="", goal="", status=""):
+        detail = f"{phase} / {goal} / {status or 'resumed'}"
+        self.after(0, lambda: self.dashboard_tab.set_agent_status("idle", detail))
 
     def _update_state_ui(self, state):
         self.header.set_status(state)
