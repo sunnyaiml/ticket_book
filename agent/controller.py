@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from dataclasses import asdict
+from dataclasses import asdict, is_dataclass
 from datetime import datetime
 
 from speedcore.js_injector import DISMISS_POPUPS
@@ -226,10 +226,18 @@ class RecoveryAgent:
 
         x, y = compute_screen_point(box, snapshot.metrics, window)
         if not point_in_bounds(x, y, window):
+            bounds_payload = asdict(window) if is_dataclass(window) else {
+                "left": getattr(window, "left", None),
+                "top": getattr(window, "top", None),
+                "right": getattr(window, "right", None),
+                "bottom": getattr(window, "bottom", None),
+                "title": getattr(window, "title", ""),
+                "hwnd": getattr(window, "hwnd", None),
+            }
             self._trace("agent_guardrail", {
                 "reason": "point_outside_window",
                 "point": {"x": x, "y": y},
-                "bounds": asdict(window),
+                "bounds": bounds_payload,
             })
             return False
 

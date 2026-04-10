@@ -37,9 +37,8 @@ class ExecuteContinueSubmit:
                                     level="error")
                 return
 
-        # Wait for page transition
-        await asyncio.sleep(2)
-        if not await self._is_review_or_payment_page():
+        # Wait for page transition (fast-exit micro polling)
+        if not await self._wait_for_review_or_payment_page(timeout_ms=2200, poll_ms=50):
             await self._attempt_recovery("review or payment page did not appear")
 
         self.event_bus.emit("log", message="[EX-5] Continue submitted", level="phase")
@@ -56,6 +55,14 @@ class ExecuteContinueSubmit:
                     return True
             except Exception:
                 continue
+        return False
+
+    async def _wait_for_review_or_payment_page(self, timeout_ms=2200, poll_ms=50):
+        deadline = asyncio.get_event_loop().time() + (timeout_ms / 1000.0)
+        while asyncio.get_event_loop().time() < deadline:
+            if await self._is_review_or_payment_page():
+                return True
+            await asyncio.sleep(poll_ms / 1000.0)
         return False
 
     async def _attempt_recovery(self, reason):
