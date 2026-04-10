@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ctypes
+import platform
 import time
 from ctypes import wintypes
 from dataclasses import dataclass
@@ -17,7 +18,8 @@ MOUSEEVENTF_ABSOLUTE = 0x8000
 SW_RESTORE = 9
 
 
-user32 = ctypes.WinDLL("user32", use_last_error=True)
+IS_WINDOWS = platform.system() == "Windows" and hasattr(ctypes, "WinDLL")
+user32 = ctypes.WinDLL("user32", use_last_error=True) if IS_WINDOWS else None
 
 
 class MOUSEINPUT(ctypes.Structure):
@@ -78,6 +80,8 @@ class WindowBounds:
 
 
 def _get_window_text(hwnd: int) -> str:
+    if not user32:
+        return ""
     length = user32.GetWindowTextLengthW(hwnd)
     if length <= 0:
         return ""
@@ -87,6 +91,8 @@ def _get_window_text(hwnd: int) -> str:
 
 
 def get_foreground_window_bounds() -> WindowBounds | None:
+    if not user32:
+        return None
     hwnd = user32.GetForegroundWindow()
     if not hwnd:
         return None
@@ -104,7 +110,12 @@ def get_foreground_window_bounds() -> WindowBounds | None:
 
 
 def get_window_bounds_by_title_match(title_fragment: str) -> WindowBounds | None:
+    if not user32:
+        return None
     matches: list[WindowBounds] = []
+
+    if not hasattr(ctypes, "WINFUNCTYPE"):
+        return None
 
     @ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
     def enum_proc(hwnd, lparam):
@@ -134,6 +145,8 @@ def get_window_bounds_by_title_match(title_fragment: str) -> WindowBounds | None
 
 
 def ensure_foreground(title_fragment: str = "chrome") -> WindowBounds | None:
+    if not user32:
+        return None
     current = get_foreground_window_bounds()
     if current and title_fragment.lower() in current.title.lower():
         return current
@@ -166,6 +179,8 @@ def point_in_bounds(x: int, y: int, bounds: WindowBounds) -> bool:
 
 
 def _normalize_absolute(x: int, y: int) -> tuple[int, int]:
+    if not user32:
+        return 0, 0
     screen_width = user32.GetSystemMetrics(0) - 1
     screen_height = user32.GetSystemMetrics(1) - 1
     abs_x = int(x * 65535 / max(1, screen_width))
@@ -174,6 +189,8 @@ def _normalize_absolute(x: int, y: int) -> tuple[int, int]:
 
 
 def native_click(x: int, y: int):
+    if not user32:
+        return
     abs_x, abs_y = _normalize_absolute(x, y)
     extra = ctypes.c_ulong(0)
     inputs = (INPUT * 3)()
@@ -187,6 +204,8 @@ def native_click(x: int, y: int):
 
 
 def native_keypress(vk_code: int):
+    if not user32:
+        return
     extra = ctypes.c_ulong(0)
     inputs = (INPUT * 2)()
     inputs[0].type = INPUT_KEYBOARD

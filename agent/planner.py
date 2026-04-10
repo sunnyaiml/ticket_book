@@ -34,11 +34,12 @@ def build_decision(snapshot: PerceptionSnapshot) -> AgentDecision:
         )
 
     if goal == GoalType.RECOVER_TRAIN_RESULTS:
+        search_selector = SELECTORS["SEARCH"]["SEARCH_BUTTON_CANDIDATES"][0]
         return AgentDecision(
             actions=[
                 ActionStep("dismiss_popups", description="Clear overlays"),
-                ActionStep("click_selector", target=SELECTORS["SEARCH"]["SEARCH_BUTTON"], description="Retry search"),
-                ActionStep("native_click_selector", target=SELECTORS["SEARCH"]["SEARCH_BUTTON"], description="Native click search button"),
+                ActionStep("click_selector", target=search_selector, description="Retry search"),
+                ActionStep("native_click_selector", target=search_selector, description="Native click search button"),
             ],
             confidence=0.86,
             expected_label=PageLabel.TRAIN_RESULTS,
